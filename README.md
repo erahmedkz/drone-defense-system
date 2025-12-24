@@ -402,7 +402,7 @@ POST /api/gateway/heartbeat   # Пульс датчика
 
 ## 👤 Автор
 
-**Дипломный проект**
+**Ermek Ahmed - FullStack Developer**
 
 ---
 
