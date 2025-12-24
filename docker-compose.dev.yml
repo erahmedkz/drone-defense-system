@@ -1,0 +1,53 @@
+# ===========================================
+# Drone Defense System - Development Docker Compose
+# Includes hot-reload and debug capabilities
+# ===========================================
+
+services:
+  # ------------------------------------------
+  # PostgreSQL Database
+  # ------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: dds-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: drone-defense-system
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d drone-defense-system" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - dds-dev-network
+
+  # ------------------------------------------
+  # pgAdmin (Database Management UI)
+  # ------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: dds-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@dds.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - dds-dev-network
+
+networks:
+  dds-dev-network:
+    driver: bridge
+
+volumes:
+  postgres_dev_data:
